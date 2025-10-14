@@ -100,10 +100,10 @@
         <div class="card shadow-sm h-100">
           <div class="card-body">
             <h5 class="card-title">{{this.name}}</h5>
-            <p class="card-text text-muted small">{{this.startDate}} → {{this.endDate}}</p>
+            <p class="card-text text-muted small">{{this.start_date}} → {{this.end_date}}</p>
             <p class="card-text">{{this.description}}</p>
-            <p class="text-muted"><b>Tech:</b> {{#each this.tech}}{{this}} {{/each}}</p>
-            <a href="/project-detail/{{@index}}" class="btn btn-outline-dark btn-sm">Detail</a>
+            <p class="text-muted"><b>Tech:</b> {{#each this.techArray}}{{this}} {{/each}}</p>
+            <a href="/project-detail/{{this.id}}" class="btn btn-outline-dark btn-sm">Detail</a>
           </div>
         </div>
       </div>
