@@ -55,6 +55,11 @@
   <div class="card p-4">
     <h3 class="fw-bold mb-3">{{project.name}}</h3>
     <p class="text-muted">{{project.startDate}} → {{project.endDate}}</p>
+     {{!-- ✅ tampilkan gambar project kalau ada --}}
+  {{#if project.imageUrl}}
+    <img src="{{project.imageUrl}}" alt="{{project.name}}" class="img-fluid project-img mb-3">
+  {{/if}}
+
     <p>{{project.description}}</p>
 
     <h5 class="mt-4 mb-2">Technologies Used:</h5>

@@ -7,6 +7,29 @@ import bcrypt from "bcrypt";
 const app = express()
 const port = 3000
 
+//Multer
+import multer from "multer";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// konfigurasi multer
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, path.join(__dirname, "public", "uploads"));
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    const base = path.basename(file.originalname, ext)
+      .replace(/\s+/g, "-")
+      .toLowerCase();
+    cb(null, `${Date.now()}-${base}${ext}`);
+  },
+});
+
+const upload = multer({ storage });
 
 // pool.connect()
 //   .then(() => console.log("✅ Connected to PostgreSQL"))
@@ -181,26 +204,26 @@ app.get("/contact", (req, res) => {
 
 //tambahkan async biar bisa pake await
 
-app.post("/add-project",async (req,res) =>{
-  const {projectName, startDate ,endDate, description, tech } = req.body;
+app.post("/add-project", upload.single("image"), async (req, res) => {
+  const { projectName, startDate, endDate, description, tech } = req.body;
+  const imagePath = req.file ? `uploads/${req.file.filename}` : null; // simpan relative path
 
-  //eroorr hanndling => kalo koneksi database gagal  atau query salah dia gak langsung crash tpi ditangani catcj
   try {
-    //kirim perintah SQL ke PostgreSQL.
-    await pool.query (
-      // Values => placeholder biar gak kena sql injection
+    // handle tech bisa array atau string (kalau cuma 1 checkbox yang kepilih)
+    const techStr = Array.isArray(tech) ? tech.join(", ") : (tech || null);
 
-      'INSERT INTO projects (name,description,technologies,start_date,end_date) VALUES ($1,$2,$3,$4,$5)',
-      [projectName,description,tech?.join (", "),startDate,endDate]
-
-      // menggabungkan elemen array jadi satu string
+    await pool.query(
+      `INSERT INTO projects (name, description, technologies, start_date, end_date, image)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [projectName, description, techStr, startDate, endDate, imagePath]
     );
+
     res.redirect("/project");
   } catch (error) {
-    console.error("gagal insert project : ", error);
-    res.send("Terjadi error saat menambahkan project");
+    console.error("gagal insert project :", error);
+    res.status(500).send("Terjadi error saat menambahkan project");
   }
-}) 
+});
 
 
 
@@ -223,7 +246,8 @@ app.get("/project", async (req, res) => {
         month: "short",
         year: "numeric"
       }),
-      techArray: p.technologies ? p.technologies.split(", ") : []
+      techArray: p.technologies ? p.technologies.split(", ") : [],
+      imageUrl: p.image ? `/${p.image}` : null
     }));
 
     // Kirim ke template hbs
@@ -265,6 +289,7 @@ app.get("/project-detail/:id", async (req, res) => {
     project.tech = project.technologies
       ? project.technologies.split(",").map(t => t.trim())
       : [];
+      project.imageUrl = project.image       ? `/${project.image}`  :null;
 
     res.render("project-detail", {
       title: "Project Detail",

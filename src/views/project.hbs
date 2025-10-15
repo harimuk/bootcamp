@@ -45,7 +45,7 @@
   <h2 class="fw-bold mb-4 text-center">{{title}}</h2>
 
   <!-- Form Tambah Project -->
-  <form action="/add-project" method="post" class="bg-white shadow p-4 rounded mb-5">
+  <form action="/add-project" method="post" enctype="multipart/form-data" class="bg-white shadow p-4 rounded mb-5">
     <div class="mb-3">
       <label for="projectName" class="form-label fw-semibold">Project Name</label>
       <input type="text" class="form-control" id="projectName" name="projectName" required>
@@ -89,6 +89,13 @@
       </div>
     </div>
 
+     <!-- Image (diletakkan di bawah Technologies) -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Project Image</label>
+        <input class="form-control" type="file" name="image" accept="image/*" />
+        <div class="form-text">Format: JPG/PNG/WebP, maks 2MB.</div>
+      </div>
+
     <button type="submit" class="btn btn-dark rounded-pill px-4">Add Project</button>
   </form>
 
@@ -98,6 +105,9 @@
       {{#each projects}}
       <div class="col-md-4 mb-4">
         <div class="card shadow-sm h-100">
+              {{#if this.imageUrl}}
+               <img src="{{this.imageUrl}}" class="card-img-top" alt="{{this.name}}" style="object-fit:cover;height:180px;">
+              {{/if}}
           <div class="card-body">
             <h5 class="card-title">{{this.name}}</h5>
             <p class="card-text text-muted small">{{this.start_date}} → {{this.end_date}}</p>
