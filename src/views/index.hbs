@@ -11,22 +11,45 @@
 
 <body class="bg-light">
   <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg bg-body-tertiary" style="margin: 0 50px;">
-    <div class="container-fluid">
-      <a class="navbar-brand" href="#">
-        <img style="width: 50px;" src="/assets/img/logo.png" alt="">
-      </a>
-      <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0" style="gap: 35px;">
-          <li class="nav-item"><a class="nav-link active" href="/">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="/project">My Project</a></li>
-        </ul>
-        <a href="/contact" class="btn btn-outline-success" style="background-color: black; color: white;">
-          Contact Me
-        </a>
-      </div>
+ <!-- Navbar -->
+<nav class="navbar navbar-expand-lg bg-body-tertiary" style="margin: 0 50px;">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/">
+      <img style="width: 50px;" src="/assets/img/logo.png" alt="Logo">
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <!-- Kiri: menu navigasi -->
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0" style="gap: 35px;">
+        <li class="nav-item"><a class="nav-link active" href="/">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="/project">My Project</a></li>
+        <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
+      </ul>
+
+      <!-- Kanan: area login/register atau user info -->
+      {{#if currentUser}}
+        <!-- Kalau SUDAH login -->
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-muted small">Halo, <strong>{{currentUser.name}}</strong></span>
+          <form method="post" action="/logout" class="m-0">
+            <button class="btn btn-outline-danger btn-sm">Logout</button>
+          </form>
+        </div>
+      {{else}}
+        <!-- Kalau BELUM login -->
+        <div class="d-flex align-items-center gap-2">
+          <a href="/login" class="btn btn-outline-dark btn-sm">Login</a>
+          <a href="/register" class="btn btn-dark btn-sm">Register</a>
+        </div>
+      {{/if}}
     </div>
-  </nav>
+  </div>
+</nav>
+
 
   <!-- Main Content -->
   <div class="container my-5">

@@ -1,6 +1,9 @@
 import hbs from 'hbs';
 import pool from "./src/config/db.js";
 import express from 'express'
+import flash from "connect-flash";
+import session from 'express-session';
+import bcrypt from "bcrypt";
 const app = express()
 const port = 3000
 
@@ -13,14 +16,119 @@ app.use(express.static("public"));
 app.use(express.urlencoded({ extended: true }));
 // Izinkan akses ke folder "src/assets"
 app.use("/assets", express.static("src/assets"));
-
-
+//session
+app.use(
+  session({
+    secret: "rahasia-latihan",
+    resave: false,
+    saveUninitialized: true,
+  })
+);
+// ===== Flash + locals (buat semua view .hbs) =====
+app.use(flash());
+app.use((req, res, next) => {
+  res.locals.currentUser = req.session.user || null;
+  res.locals.success_msg = req.flash("success_msg");
+  res.locals.error_msg = req.flash("error_msg");
+  next();
+});
+app.use((req,res,next)=>{
+  res.locals.currentUser = req.session.user || null;
+  next();
+});
 app.set('view engine', 'hbs');
 app.set("views", "src/views" );
 
+// =================== AUTH ROUTES ====================
+// GET: Login
+app.get("/login", (req, res) => {
+  res.render("auth-login", {
+    title: "Login",
+    next: req.query.next || "/",
+  });
+});
+
+// POST: Login
+app.post("/login", async (req, res) => {
+  const { email, password, next } = req.body;
+  try {
+    const q = await pool.query(
+      "SELECT id, name, email, password FROM users WHERE email=$1",
+      [email]
+    );
+
+    if (q.rowCount === 0) {
+      req.flash("error_msg", "Email atau password salah.");
+      return res.redirect("/login");
+    }
+
+    const user = q.rows[0];
+    const ok = await bcrypt.compare(password, user.password);
+    if (!ok) {
+      req.flash("error_msg", "Email atau password salah.");
+      return res.redirect("/login");
+    }
+
+    req.session.user = { id: user.id, name: user.name, email: user.email };
+    return res.redirect(next || "/");
+  } catch (e) {
+    console.error("Login error:", e);
+    req.flash("error_msg", "Terjadi kesalahan server.");
+    return res.redirect("/login");
+  }
+});
+
+// GET: Register
+app.get("/register", (req, res) => {
+  res.render("auth-register", { title: "Register" });
+});
+
+// POST: Register
+app.post("/register", async (req, res) => {
+  const { name, email, password } = req.body;
+  try {
+    // Cegah email duplikat 
+    const exist = await pool.query("SELECT id FROM users WHERE email=$1", [
+      email,
+    ]);
+    if (exist.rowCount > 0) {
+      req.flash("error_msg", "Email sudah terdaftar. Silakan login.");
+      return res.redirect("/register");
+    }
+
+    const hash = await bcrypt.hash(password, 10);
+    await pool.query(
+      "INSERT INTO users (name, email, password) VALUES ($1,$2,$3)",
+      [name || null, email, hash]
+    );
+
+    req.flash("success_msg", "Registrasi berhasil! Silakan login.");
+    return res.redirect("/login");
+  } catch (e) {
+    console.error("Register error:", e);
+    req.flash("error_msg", "Terjadi kesalahan server.");
+    return res.redirect("/register");
+  }
+});
+
+// GET (biar aman kalau kamu klik link biasa)
+app.get("/logout", (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie("connect.sid");
+    res.redirect("/");
+  });
+});
+
+// POST (dipakai kalau kirim form)
+app.post("/logout", (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie("connect.sid");
+    res.redirect("/");
+  });
+});
+
 
 //Route Home
-
 app.get("/" , (req,res) => {
   res.render("index", {
     title: "Home - Personal Website",
